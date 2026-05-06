@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"> <!-- sets character encoding -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- makes page responsive -->
+    <title>ChatWave 🌊</title> <!-- browser tab title -->
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; } /* resets default spacing */
+
+        body {
+            font-family: 'Segoe UI', sans-serif; /* clean modern font */
+            background: #0f0f1a; /* dark background */
+            color: #fff; /* white text */
+            min-height: 100vh; /* full screen height */
+        }
+
+        nav {
+            background: #1a1a2e; /* dark navbar */
+            padding: 15px 30px; /* space inside navbar */
+            display: flex; /* horizontal layout */
+            justify-content: space-between; /* logo left, links right */
+            align-items: center; /* vertical alignment */
+            border-bottom: 2px solid #7c3aed; /* purple line */
+        }
+
+        nav .logo {
+            font-size: 1.5rem; /* big text */
+            font-weight: bold; /* bold text */
+            color: #7c3aed; /* purple color */
+        }
+
+        nav .logo span {
+            color: #fff; /* white part of logo */
+        }
+
+        nav a {
+            color: #ccc; /* light gray links */
+            text-decoration: none; /* remove underline */
+            margin-left: 20px; /* spacing between links */
+            transition: color 0.3s; /* smooth hover effect */
+        }
+
+        nav a:hover {
+            color: #7c3aed; /* purple on hover */
+        }
+
+        .container {
+            max-width: 1000px; /* limit width */
+            margin: 40px auto; /* center horizontally + top spacing */
+            padding: 0 20px; /* side padding */
+        }
+
+        .btn {
+            background: #7c3aed; /* purple button */
+            color: white; /* white text */
+            border: none; /* remove border */
+            padding: 10px 24px; /* button size */
+            border-radius: 8px; /* rounded corners */
+            cursor: pointer; /* pointer on hover */
+            font-size: 1rem; /* readable text */
+            transition: background 0.3s; /* smooth hover */
+        }
+
+        .btn:hover {
+            background: #6d28d9; /* darker purple */
+        }
+
+        .card {
+            background: #1a1a2e; /* card background */
+            border-radius: 12px; /* rounded corners */
+            padding: 30px; /* inner spacing */
+            border: 1px solid #2d2d44; /* subtle border */
+        }
+
+        input {
+            width: 100%; /* full width */
+            padding: 12px; /* inside spacing */
+            margin: 10px 0; /* spacing between inputs */
+            background: #0f0f1a; /* dark input */
+            border: 1px solid #2d2d44; /* border */
+            border-radius: 8px; /* rounded input */
+            color: #fff; /* white text */
+            font-size: 1rem; /* readable text */
+        }
+
+        input:focus {
+            outline: none; /* remove blue outline */
+            border-color: #7c3aed; /* purple focus border */
+        }
+
+        .error {
+            color: #f87171; /* red error text */
+            margin: 10px 0; /* spacing */
+            font-size: 0.9rem; /* slightly smaller text */
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav> <!-- top navigation bar -->
+
+        <div class="logo">
+            Chat<span>Wave</span> 🌊 <!-- brand logo -->
+        </div>
+
+        <div>
+            {% if user.is_authenticated %} <!-- if user is logged in -->
+
+                <span style="color:#7c3aed;">
+                    👋 {{ user.username }} <!-- show username -->
+                </span>
+
+                <a href="{% url 'logout' %}">Logout</a> <!-- logout link -->
+
+            {% else %} <!-- if user is NOT logged in -->
+
+                <a href="{% url 'login' %}">Login</a> <!-- login page -->
+                <a href="{% url 'register' %}">Register</a> <!-- register page -->
+
+            {% endif %}
+        </div>
+
+    </nav>
+
+    <div class="container"> <!-- main page content area -->
+
+        {% block content %}{% endblock %} <!-- Django content injection -->
+
+    </div>
+
+</body>
+</html>

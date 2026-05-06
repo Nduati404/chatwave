@@ -1,0 +1,162 @@
+{% extends 'chat/base.html' %}
+
+{% block content %}
+
+<div style="display:flex; gap:20px; height:80vh;">  <!-- Main 2-column layout -->
+
+    <!-- LEFT SIDE: CHAT AREA -->
+    <div style="flex:1; display:flex; flex-direction:column;">
+
+        <div style="margin-bottom:15px;">  <!-- Room header section -->
+            <a href="{% url 'lobby' %}" style="color:#7c3aed;">← Back to Lobby</a>  <!-- Navigation link -->
+            <h2 style="margin-top:8px;">🌊 {{ room.name }}</h2>  <!-- Room name -->
+            <p style="color:#aaa;">{{ room.description }}</p>  <!-- Room description -->
+        </div>
+
+        <div id="messages" style="flex:1; overflow-y:auto;">  <!-- Messages container -->
+
+            {% for message in messages %}  <!-- Loop through messages from database -->
+            <div class="msg" style="margin-bottom:15px;">
+
+                <span style="color:#7c3aed;font-weight:bold;">
+                    {{ message.user.username }}  <!-- Sender name -->
+                </span>
+
+                <span style="color:#555;font-size:0.8rem;margin-left:10px;">
+                    {{ message.timestamp|date:"H:i" }}  <!-- Time message sent -->
+                </span>
+
+                <p style="color:#ddd;margin-top:4px;">
+                    {{ message.content }}  <!-- Message text -->
+                </p>
+
+                <div class="reactions" style="display:flex;gap:5px;"></div>  <!-- Emoji reactions -->
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <div id="emojiPicker" style="display:none;">  <!-- Emoji picker panel -->
+
+            <span onclick="addEmoji('😀')">😀</span>  <!-- Emoji button -->
+            <span onclick="addEmoji('😂')">😂</span>
+            <span onclick="addEmoji('🔥')">🔥</span>
+
+        </div>
+
+        <div style="display:flex;gap:10px;">  <!-- Input section -->
+
+            <button onclick="toggleEmoji()">😀</button>  <!-- Toggle emoji picker -->
+
+            <input type="text" id="messageInput"
+                   placeholder="Type a message..."
+                   onkeypress="if(event.key==='Enter') sendMessage()" />  <!-- Message input -->
+
+            <button onclick="sendMessage()">Send 🚀</button>  <!-- Send button -->
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT SIDE: ONLINE USERS -->
+    <div style="width:200px;">
+
+        <div class="card">  <!-- Online users box -->
+
+            <h4 style="color:#7c3aed;">🟢 Online</h4>  <!-- Title -->
+
+            <div id="onlineUsers"></div>  <!-- JS fills this dynamically -->
+
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+
+const roomName = "{{ room.name }}";  // current chat room name
+const username = "{{ request.user.username }}";  // logged-in user
+
+const socket = new WebSocket(
+    'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+);  // open WebSocket connection
+
+
+socket.onmessage = function(e) {  // runs when server sends data
+
+    const data = JSON.parse(e.data);  // convert text → object
+
+    if (data.type === 'message') {  // if chat message
+        appendMessage(data.username, data.message, 'Just now');
+    }
+
+    if (data.type === 'user_update') {  // if user list update
+        const onlineUsers = document.getElementById('onlineUsers');
+        onlineUsers.innerHTML = '';  // clear list
+
+        data.online_users.forEach(user => {  // loop users
+            const div = document.createElement('div');
+            div.innerHTML = `● ${user}`;  // show user
+            onlineUsers.appendChild(div);
+        });
+    }
+};
+
+
+function appendMessage(user, message, time) {  // add message to UI
+
+    const messages = document.getElementById('messages');
+
+    const div = document.createElement('div');
+
+    const isOwn = user === username;  // check if message is yours
+
+    div.innerHTML = `
+        <b style="color:${isOwn ? '#a78bfa' : '#7c3aed'};">
+            ${user}
+        </b>
+        <small>${time}</small>
+        <p>${message}</p>
+    `;
+
+    messages.appendChild(div);  // add message
+    messages.scrollTop = messages.scrollHeight;  // auto scroll
+}
+
+
+function sendMessage() {  // send message to server
+
+    const input = document.getElementById('messageInput');
+
+    const message = input.value.trim();  // remove spaces
+
+    if (message) {
+
+        socket.send(JSON.stringify({
+            message: message
+        }));  // send via WebSocket
+
+        input.value = '';  // clear input
+    }
+}
+
+
+function toggleEmoji() {  // show/hide emoji picker
+
+    const picker = document.getElementById('emojiPicker');
+
+    picker.style.display =
+        picker.style.display === 'none' ? 'flex' : 'none';
+}
+
+
+function addEmoji(emoji) {  // insert emoji into input
+
+    document.getElementById('messageInput').value += emoji;
+}
+
+</script>
+
+{% endblock %}
